@@ -1,0 +1,474 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;500;700&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --c-bg: #000000;
+  --c-card: #0a0a0a;
+  --c-surface: #111111;
+  --c-border: rgba(255,255,255,0.1);
+  --c-text: #f0f0f0;
+  --c-muted: #888780;
+  --c-accent: #1D9E75;
+  --c-accent2: #378ADD;
+  --c-warn: #BA7517;
+  --c-danger: #A32D2D;
+  --c-purple: #534AB7;
+  --color-background-primary: #0a0a0a;
+  --color-background-secondary: #111111;
+  --color-background-tertiary: #000000;
+  --color-border-tertiary: rgba(255,255,255,0.1);
+  --color-text-primary: #f0f0f0;
+  --color-text-secondary: #888780;
+}
+.app { font-family: var(--font-display); padding: 0 0 2rem; background: #000; color: #f0f0f0; }
+.header { padding: 1.5rem 0 1rem; border-bottom: 0.5px solid var(--c-border); margin-bottom: 1.5rem; }
+.header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 32px; height: 32px; background: var(--c-accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.logo-icon svg { width: 18px; height: 18px; fill: none; stroke: white; stroke-width: 2; }
+.logo-text { font-size: 15px; font-weight: 700; color: var(--c-text); letter-spacing: -0.3px; }
+.logo-sub { font-size: 11px; color: var(--c-muted); font-family: var(--font-mono); }
+.status-row { display: flex; align-items: center; gap: 6px; font-size: 11px; font-family: var(--font-mono); color: var(--c-muted); }
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c-accent); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; background: #111; padding: 3px; border-radius: 10px; border: 0.5px solid var(--c-border); }
+.tab { flex: 1; padding: 7px 4px; text-align: center; font-size: 12px; font-weight: 500; font-family: var(--font-mono); color: var(--c-muted); cursor: pointer; border-radius: 8px; border: none; background: transparent; transition: all 0.2s; }
+.tab.active { background: #1a1a1a; color: #f0f0f0; border: 0.5px solid var(--c-border); }
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+.metric { background: #111; border-radius: 10px; padding: 12px 14px; border: 0.5px solid var(--c-border); }
+.metric-label { font-size: 11px; color: var(--c-muted); font-family: var(--font-mono); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+.metric-value { font-size: 22px; font-weight: 700; color: #f0f0f0; line-height: 1; }
+.metric-unit { font-size: 11px; color: var(--c-muted); font-family: var(--font-mono); margin-top: 3px; }
+.metric-delta { font-size: 11px; font-family: var(--font-mono); margin-top: 4px; }
+.delta-good { color: var(--c-accent); }
+.delta-warn { color: var(--c-warn); }
+.delta-bad { color: var(--c-danger); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+.card { background: #0a0a0a; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 16px; }
+.card-title { font-size: 12px; font-weight: 500; font-family: var(--font-mono); color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+.cpu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.core-item { background: #111; border-radius: 8px; padding: 10px; text-align: center; border: 0.5px solid rgba(255,255,255,0.07); }
+.core-label { font-size: 10px; font-family: var(--font-mono); color: var(--c-muted); margin-bottom: 6px; }
+.core-ring-wrap { display: flex; justify-content: center; margin-bottom: 4px; }
+.core-temp { font-size: 11px; font-family: var(--font-mono); font-weight: 500; }
+.freq-bar-wrap { margin-bottom: 10px; }
+.freq-bar-label { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--font-mono); margin-bottom: 4px; }
+.freq-bar-label span:first-child { color: var(--c-muted); }
+.freq-bar-label span:last-child { color: #f0f0f0; font-weight: 500; }
+.freq-track { height: 6px; background: #1a1a1a; border-radius: 3px; overflow: hidden; }
+.freq-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.process-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.process-table th { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--c-muted); text-align: left; padding: 4px 8px 8px; border-bottom: 0.5px solid rgba(255,255,255,0.1); font-weight: 500; }
+.process-table td { padding: 7px 8px; border-bottom: 0.5px solid rgba(255,255,255,0.06); color: #f0f0f0; font-family: var(--font-mono); font-size: 11px; }
+.process-table tr:last-child td { border-bottom: none; }
+.prio-badge { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-family: var(--font-mono); font-weight: 500; }
+.prio-high { background: #3d1212; color: #ff8080; }
+.prio-med { background: #3d2800; color: #f0a040; }
+.prio-low { background: #1a3010; color: #7ed450; }
+.prio-bg { background: #0e2040; color: #6ab4f5; }
+.power-breakdown { margin-top: 8px; }
+.power-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.power-name { font-size: 11px; font-family: var(--font-mono); color: var(--c-muted); width: 80px; flex-shrink: 0; }
+.power-track { flex: 1; height: 8px; background: #1a1a1a; border-radius: 4px; overflow: hidden; }
+.power-fill { height: 100%; border-radius: 4px; }
+.power-val { font-size: 11px; font-family: var(--font-mono); font-weight: 500; color: #f0f0f0; width: 44px; text-align: right; }
+.controls-section { margin-bottom: 1.5rem; }
+.controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.control-group { display: flex; flex-direction: column; gap: 8px; }
+.control-label { font-size: 11px; font-family: var(--font-mono); color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.slider-row input[type=range] { flex: 1; accent-color: var(--c-accent); }
+.slider-val { font-size: 12px; font-family: var(--font-mono); font-weight: 500; color: #f0f0f0; min-width: 36px; text-align: right; }
+.algo-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+.algo-btn { padding: 10px 12px; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 10px; cursor: pointer; background: #111; transition: all 0.2s; text-align: left; }
+.algo-btn.active { border-color: var(--c-accent); background: #071f17; }
+.algo-btn-name { font-size: 12px; font-weight: 500; font-family: var(--font-mono); color: #f0f0f0; margin-bottom: 2px; }
+.algo-btn-desc { font-size: 10px; color: var(--c-muted); font-family: var(--font-mono); }
+.algo-btn.active .algo-btn-name { color: #5FCA8E; }
+.timeline-wrap { overflow: hidden; position: relative; }
+.timeline-canvas { width: 100%; }
+.timeline-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 11px; font-family: var(--font-mono); color: var(--c-muted); }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+.thermal-map { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.thermal-cell { border-radius: 6px; padding: 10px 6px; text-align: center; font-size: 10px; font-family: var(--font-mono); font-weight: 500; transition: all 0.5s; }
+.log-section { background: #050505; border-radius: 10px; padding: 12px 14px; font-family: var(--font-mono); font-size: 11px; height: 120px; overflow-y: auto; border: 0.5px solid rgba(255,255,255,0.1); }
+.log-line { margin-bottom: 3px; display: flex; gap: 10px; }
+.log-time { color: #3a4a5a; }
+.log-info { color: #7ec8e3; }
+.log-warn { color: #f0a500; }
+.log-ok { color: #5FCA8E; }
+.log-err { color: #ff6b6b; }
+.section-sep { height: 0.5px; background: var(--c-border); margin: 1.5rem 0; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.full-card { background: #0a0a0a; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.chart-wrap { position: relative; width: 100%; }
+.action-row { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.btn-primary { padding: 8px 16px; background: var(--c-accent); color: white; border: none; border-radius: 8px; font-size: 12px; font-family: var(--font-mono); font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
+.btn-primary:hover { opacity: 0.85; }
+.btn-secondary { padding: 8px 16px; background: transparent; color: #f0f0f0; border: 0.5px solid rgba(255,255,255,0.2); border-radius: 8px; font-size: 12px; font-family: var(--font-mono); cursor: pointer; transition: background 0.2s; }
+.btn-secondary:hover { background: #1a1a1a; }
+.btn-warn { padding: 8px 16px; background: transparent; color: var(--c-warn); border: 0.5px solid var(--c-warn); border-radius: 8px; font-size: 12px; font-family: var(--font-mono); cursor: pointer; }
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-info { flex: 1; }
+.toggle-name { font-size: 13px; font-weight: 500; color: #f0f0f0; }
+.toggle-desc { font-size: 11px; color: var(--c-muted); font-family: var(--font-mono); margin-top: 2px; }
+.toggle { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: #333; border-radius: 10px; cursor: pointer; transition: 0.3s; }
+.toggle input:checked + .toggle-slider { background: var(--c-accent); }
+.toggle-slider:before { content: ''; position: absolute; width: 14px; height: 14px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
+.toggle input:checked + .toggle-slider:before { transform: translateX(16px); }
+</style>
+
+<div class="app">
+  <h2 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Energy-Efficient CPU Scheduler — DVFS and thermal-aware scheduling dashboard</h2>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="15" x2="4" y2="15"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="15" x2="23" y2="15"/></svg>
+        </div>
+        <div>
+          <div class="logo-text">EcoSched v2.4</div>
+          <div class="logo-sub">Energy-Efficient CPU Scheduler</div>
+        </div>
+      </div>
+      <div class="status-row">
+        <div class="status-dot"></div>
+        <span id="statusText">Scheduler running · DVFS active</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric"><div class="metric-label">Power Draw</div><div class="metric-value" id="mPower">2.4</div><div class="metric-unit">watts</div><div class="metric-delta delta-good" id="mPowerDelta">↓ 38% vs baseline</div></div>
+    <div class="metric"><div class="metric-label">Avg Frequency</div><div class="metric-value" id="mFreq">1.2</div><div class="metric-unit">GHz</div><div class="metric-delta delta-good">DVFS scaling</div></div>
+    <div class="metric"><div class="metric-label">Thermal</div><div class="metric-value" id="mTemp">54</div><div class="metric-unit">°C avg</div><div class="metric-delta delta-good">↓ 12°C throttle margin</div></div>
+    <div class="metric"><div class="metric-label">Tasks Done</div><div class="metric-value" id="mTasks">247</div><div class="metric-unit">processes</div><div class="metric-delta delta-good">SLA: 99.2% on-time</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dashboard',event)">Dashboard</button>
+    <button class="tab" onclick="switchTab('scheduler',event)">Scheduler</button>
+    <button class="tab" onclick="switchTab('dvfs',event)">DVFS</button>
+    <button class="tab" onclick="switchTab('thermal',event)">Thermal</button>
+    <button class="tab" onclick="switchTab('settings',event)">Settings</button>
+  </div>
+
+  <div id="tab-dashboard" class="tab-content active">
+    <div class="two-col">
+      <div class="card"><div class="card-title">Core Utilization + Temperature</div><div class="cpu-grid" id="coreGrid"></div></div>
+      <div class="card"><div class="card-title">Power Breakdown</div><div class="power-breakdown" id="powerBreakdown"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:12px;"><div class="card-title">Real-time Power · Frequency · Temperature</div><div class="chart-wrap" style="height:180px;"><canvas id="realtimeChart"></canvas></div></div>
+    <div class="card"><div class="card-title">System Log</div><div class="log-section" id="sysLog"></div></div>
+  </div>
+
+  <div id="tab-scheduler" class="tab-content">
+    <div class="full-card">
+      <div class="card-title">Algorithm Selection</div>
+      <div class="algo-select">
+        <div class="algo-btn active" onclick="selectAlgo(this,'EDF')"><div class="algo-btn-name">EDF + Energy</div><div class="algo-btn-desc">Earliest Deadline First with power-aware priority</div></div>
+        <div class="algo-btn" onclick="selectAlgo(this,'RMS')"><div class="algo-btn-name">RMS + DVFS</div><div class="algo-btn-desc">Rate Monotonic with frequency scaling</div></div>
+        <div class="algo-btn" onclick="selectAlgo(this,'TH')"><div class="algo-btn-name">Thermal-Aware</div><div class="algo-btn-desc">Migrates tasks from hot to cool cores</div></div>
+        <div class="algo-btn" onclick="selectAlgo(this,'ML')"><div class="algo-btn-name">ML Predictive</div><div class="algo-btn-desc">Workload prediction + preemptive scaling</div></div>
+      </div>
+    </div>
+    <div class="full-card">
+      <div class="card-title">Process Queue</div>
+      <table class="process-table"><thead><tr><th>PID</th><th>Name</th><th>Priority</th><th>CPU%</th><th>Energy est.</th><th>Status</th></tr></thead><tbody id="processTable"></tbody></table>
+    </div>
+    <div class="action-row">
+      <button class="btn-primary" onclick="addTask()">+ Add Task</button>
+      <button class="btn-secondary" onclick="optimizeQueue()">Optimize Queue</button>
+      <button class="btn-warn" onclick="killHighPower()">Kill High-Power</button>
+    </div>
+    <div class="full-card"><div class="card-title">Gantt · Core Assignment Timeline (last 8 ticks)</div><div class="chart-wrap" style="height:160px;"><canvas id="ganttChart"></canvas></div></div>
+  </div>
+
+  <div id="tab-dvfs" class="tab-content">
+    <div class="full-card" style="margin-bottom:12px;"><div class="card-title">Frequency Governor</div><div id="dvfsFreqBars"></div></div>
+    <div class="two-col">
+      <div class="card"><div class="card-title">Voltage–Frequency Pairs</div><div class="chart-wrap" style="height:200px;"><canvas id="vfChart"></canvas></div></div>
+      <div class="card"><div class="card-title">Power vs Performance</div><div class="chart-wrap" style="height:200px;"><canvas id="pvpChart"></canvas></div></div>
+    </div>
+    <div class="full-card">
+      <div class="card-title">DVFS Controls</div>
+      <div class="controls-grid">
+        <div class="control-group">
+          <div class="control-label">Min Frequency</div>
+          <div class="slider-row"><input type="range" min="200" max="1000" value="400" step="200" id="slMinFreq" oninput="updateDVFS()"><span class="slider-val" id="valMinFreq">400 MHz</span></div>
+          <div class="control-label">Max Frequency</div>
+          <div class="slider-row"><input type="range" min="1000" max="3200" value="2400" step="200" id="slMaxFreq" oninput="updateDVFS()"><span class="slider-val" id="valMaxFreq">2400 MHz</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">Scale-up Threshold</div>
+          <div class="slider-row"><input type="range" min="50" max="95" value="80" step="5" id="slUpThr" oninput="updateDVFS()"><span class="slider-val" id="valUpThr">80%</span></div>
+          <div class="control-label">Scale-down Threshold</div>
+          <div class="slider-row"><input type="range" min="10" max="60" value="30" step="5" id="slDownThr" oninput="updateDVFS()"><span class="slider-val" id="valDownThr">30%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-thermal" class="tab-content">
+    <div class="full-card" style="margin-bottom:12px;">
+      <div class="card-title">Core Temperature Map</div>
+      <div class="thermal-map" id="thermalMap"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;align-items:center;font-size:10px;font-family:var(--font-mono);color:var(--c-muted);">
+        <span>Cool</span>
+        <div style="flex:1;height:6px;border-radius:3px;background:linear-gradient(to right,#5DCAA5,#ef9f27,#E24B4A);"></div>
+        <span>Hot</span>
+        <span style="margin-left:8px;">Throttle at 80°C</span>
+      </div>
+    </div>
+    <div class="full-card" style="margin-bottom:12px;"><div class="card-title">Temperature History (all cores)</div><div class="chart-wrap" style="height:200px;"><canvas id="tempHistChart"></canvas></div></div>
+    <div class="full-card">
+      <div class="card-title">Thermal Policy Controls</div>
+      <div class="controls-grid">
+        <div class="control-group">
+          <div class="control-label">Throttle Threshold</div>
+          <div class="slider-row"><input type="range" min="60" max="95" value="80" step="1" id="slThrottle" oninput="document.getElementById('valThrottle').textContent=this.value+'°C'"><span class="slider-val" id="valThrottle">80°C</span></div>
+          <div class="control-label">Migration Trigger</div>
+          <div class="slider-row"><input type="range" min="50" max="85" value="70" step="1" id="slMigrate" oninput="document.getElementById('valMigrate').textContent=this.value+'°C'"><span class="slider-val" id="valMigrate">70°C</span></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">Cooling Aggressiveness</div>
+          <div class="slider-row"><input type="range" min="1" max="5" value="3" step="1" id="slCool" oninput="document.getElementById('valCool').textContent=['Passive','Low','Medium','High','Aggressive'][this.value-1]"><span class="slider-val" id="valCool">Medium</span></div>
+          <div class="control-label">Task Migration</div>
+          <div class="slider-row"><input type="range" min="0" max="1" value="1" step="1" id="slMigEn" oninput="document.getElementById('valMigEn').textContent=this.value=='1'?'Enabled':'Disabled'"><span class="slider-val" id="valMigEn">Enabled</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-settings" class="tab-content">
+    <div class="full-card" style="margin-bottom:12px;">
+      <div class="card-title">Feature Toggles</div>
+      <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">DVFS (Dynamic Voltage & Frequency Scaling)</div><div class="toggle-desc">Adjusts voltage and frequency based on workload</div></div><label class="toggle"><input type="checkbox" checked id="toggleDVFS"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Thermal-Aware Scheduling</div><div class="toggle-desc">Migrates tasks away from thermally stressed cores</div></div><label class="toggle"><input type="checkbox" checked id="toggleThermal"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">ML Workload Prediction</div><div class="toggle-desc">Uses history to preemptively scale frequency</div></div><label class="toggle"><input type="checkbox" checked id="toggleML"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Core Parking</div><div class="toggle-desc">Powers down idle cores to save energy</div></div><label class="toggle"><input type="checkbox" checked id="togglePark"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div class="toggle-info"><div class="toggle-name">Turbo Boost</div><div class="toggle-desc">Allow brief frequency spikes above TDP for bursts</div></div><label class="toggle"><input type="checkbox" id="toggleTurbo"><span class="toggle-slider"></span></label></div>
+    </div>
+    <div class="full-card" style="margin-bottom:12px;">
+      <div class="card-title">Device Profile</div>
+      <div class="algo-select">
+        <div class="algo-btn active" onclick="setProfile(this,'mobile')"><div class="algo-btn-name">Mobile</div><div class="algo-btn-desc">Battery-first · 2W TDP</div></div>
+        <div class="algo-btn" onclick="setProfile(this,'embedded')"><div class="algo-btn-name">Embedded</div><div class="algo-btn-desc">Constrained · 5W TDP</div></div>
+        <div class="algo-btn" onclick="setProfile(this,'laptop')"><div class="algo-btn-name">Laptop</div><div class="algo-btn-desc">Balanced · 15W TDP</div></div>
+        <div class="algo-btn" onclick="setProfile(this,'server')"><div class="algo-btn-name">Server</div><div class="algo-btn-desc">Performance · 65W TDP</div></div>
+      </div>
+    </div>
+    <div class="full-card"><div class="card-title">Energy Report</div><div class="metrics-grid" id="reportGrid"></div></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let currentTab='dashboard',tick=0,selectedAlgo='EDF';
+let rtLabels=[],rtPower=[],rtFreq=[],rtTemp=[],tempHistory=[[],[],[],[]],taskCount=247;
+let realtimeChart,ganttChart,vfChart,pvpChart,tempHistChart;
+const CORE_COUNT=4;
+let cores=[
+  {util:72,temp:58,freq:2.1,volt:1.1},{util:45,temp:51,freq:1.6,volt:1.0},
+  {util:88,temp:65,freq:2.4,volt:1.15},{util:23,temp:44,freq:0.8,volt:0.85}
+];
+let processes=[
+  {pid:1024,name:'renderEngine',prio:'High',cpu:22.4,energy:0.8,status:'Running'},
+  {pid:1089,name:'audioProc',prio:'High',cpu:8.1,energy:0.3,status:'Running'},
+  {pid:1102,name:'netDaemon',prio:'Medium',cpu:5.3,energy:0.2,status:'Running'},
+  {pid:1134,name:'fileSyncr',prio:'Low',cpu:3.7,energy:0.1,status:'Idle'},
+  {pid:1201,name:'mlInfer',prio:'Medium',cpu:18.9,energy:0.7,status:'Running'},
+  {pid:1244,name:'sysMonitor',prio:'Background',cpu:1.2,energy:0.04,status:'Idle'},
+];
+const logMessages=[
+  ['ok','DVFS: Core 2 scaled up 1.6→2.4GHz (util 88%)'],
+  ['info','Thermal: Core 2 temp 65°C, migration candidate'],
+  ['ok','Scheduler: EDF — deadline met for PID 1024'],
+  ['warn','Core 3: temp approaching 70°C threshold'],
+  ['info','DVFS: Core 3 scaled down 2.0→0.8GHz (util 23%)'],
+  ['ok','Power: 38% below baseline target achieved'],
+  ['info','ML predictor: burst workload expected in ~2s'],
+  ['warn','Battery: 43% remaining — eco mode active'],
+  ['ok','Core 2 migrated task PID 1201 → Core 3'],
+  ['info','VF pair selected: 1.2GHz / 1.0V for Core 3'],
+];
+let logIdx=0;
+
+const chartDefaults={color:'rgba(255,255,255,0.5)',borderColor:'rgba(255,255,255,0.08)',tickColor:'#666',gridColor:'rgba(255,255,255,0.06)'};
+
+function switchTab(t,e){
+  currentTab=t;
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  if(e)e.target.classList.add('active');
+  if(t==='dvfs')initVFCharts();
+  if(t==='thermal')initTempHistChart();
+}
+function selectAlgo(el,name){
+  document.querySelectorAll('#tab-scheduler .algo-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');selectedAlgo=name;addLog('info','Algorithm switched to: '+name);
+}
+function setProfile(el,name){
+  document.querySelectorAll('#tab-settings .algo-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');addLog('info','Device profile: '+name);
+}
+function addLog(type,msg){
+  const log=document.getElementById('sysLog');if(!log)return;
+  const d=new Date(),t=d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')+':'+d.getSeconds().toString().padStart(2,'0');
+  const line=document.createElement('div');line.className='log-line';
+  line.innerHTML=`<span class="log-time">[${t}]</span><span class="log-${type}">${msg}</span>`;
+  log.prepend(line);while(log.children.length>40)log.removeChild(log.lastChild);
+}
+function renderCoreGrid(){
+  const g=document.getElementById('coreGrid');if(!g)return;
+  g.innerHTML=cores.map((c,i)=>{
+    const u=Math.round(c.util),r=20,circ=2*Math.PI*r,dash=(u/100)*circ;
+    const col=c.temp<55?'#1D9E75':c.temp<70?'#BA7517':'#A32D2D';
+    return `<div class="core-item"><div class="core-label">Core ${i}</div><div class="core-ring-wrap">
+      <svg width="52" height="52" viewBox="0 0 52 52">
+        <circle cx="26" cy="26" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4"/>
+        <circle cx="26" cy="26" r="${r}" fill="none" stroke="${col}" stroke-width="4"
+          stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}"
+          stroke-dashoffset="${(circ/4).toFixed(1)}" stroke-linecap="round"/>
+        <text x="26" y="30" text-anchor="middle" font-size="11" fill="#f0f0f0" font-family="JetBrains Mono">${u}%</text>
+      </svg></div>
+      <div class="core-temp" style="color:${col}">${Math.round(c.temp)}°C</div>
+      <div style="font-size:10px;font-family:var(--font-mono);color:#666;margin-top:2px;">${c.freq.toFixed(1)}GHz</div>
+    </div>`;
+  }).join('');
+}
+function renderPowerBreakdown(){
+  const el=document.getElementById('powerBreakdown');if(!el)return;
+  const items=[{name:'CPU cores',pct:55,col:'#1D9E75'},{name:'Cache/L3',pct:15,col:'#378ADD'},{name:'Memory',pct:18,col:'#534AB7'},{name:'I/O',pct:8,col:'#BA7517'},{name:'Leakage',pct:4,col:'#555'}];
+  el.innerHTML=items.map(it=>{
+    const totalW=cores.reduce((a,c)=>a+0.3+c.util/100*0.8,0),w=(totalW*it.pct/100).toFixed(2);
+    return `<div class="power-row"><span class="power-name">${it.name}</span><div class="power-track"><div class="power-fill" style="width:${it.pct}%;background:${it.col};"></div></div><span class="power-val">${w}W</span></div>`;
+  }).join('');
+}
+function renderProcessTable(){
+  const tb=document.getElementById('processTable');if(!tb)return;
+  const prioClass={High:'prio-high',Medium:'prio-med',Low:'prio-low',Background:'prio-bg'};
+  tb.innerHTML=processes.map(p=>`<tr><td>${p.pid}</td><td>${p.name}</td><td><span class="prio-badge ${prioClass[p.prio]||'prio-bg'}">${p.prio}</span></td><td>${p.cpu.toFixed(1)}%</td><td>${p.energy.toFixed(2)}W</td><td style="color:${p.status==='Running'?'#1D9E75':'#666'}">${p.status}</td></tr>`).join('');
+}
+function renderDvfsFreqBars(){
+  const el=document.getElementById('dvfsFreqBars');if(!el)return;
+  el.innerHTML=cores.map((c,i)=>{
+    const pct=(c.freq/3.2)*100,col=c.util>75?'#A32D2D':c.util>50?'#BA7517':'#1D9E75';
+    return `<div class="freq-bar-wrap"><div class="freq-bar-label"><span>Core ${i} — ${Math.round(c.util)}% util</span><span>${c.freq.toFixed(1)} GHz / ${c.volt.toFixed(2)}V</span></div><div class="freq-track"><div class="freq-fill" style="width:${Math.min(pct,100)}%;background:${col};"></div></div></div>`;
+  }).join('');
+}
+function renderThermalMap(){
+  const el=document.getElementById('thermalMap');if(!el)return;
+  el.innerHTML=cores.map((c,i)=>{
+    const t=Math.round(c.temp),r=Math.min(Math.max((t-40)/40,0),1);
+    const red=Math.round(93+r*(226-93)),green=Math.round(200-r*(200-75)),blue=Math.round(117-r*(117-74));
+    return `<div class="thermal-cell" style="background:rgb(${red},${green},${blue});color:white;">Core ${i}<br>${t}°C</div>`;
+  }).join('');
+}
+function updateMetrics(){
+  const tp=cores.reduce((a,c)=>a+0.3+c.util/100*0.9,0),af=cores.reduce((a,c)=>a+c.freq,0)/CORE_COUNT,at=cores.reduce((a,c)=>a+c.temp,0)/CORE_COUNT;
+  document.getElementById('mPower').textContent=tp.toFixed(1);
+  document.getElementById('mFreq').textContent=af.toFixed(1);
+  document.getElementById('mTemp').textContent=Math.round(at);
+  document.getElementById('mTasks').textContent=taskCount;
+}
+function updateRealtimeChart(){
+  const tp=cores.reduce((a,c)=>a+0.3+c.util/100*0.9,0),af=cores.reduce((a,c)=>a+c.freq,0)/CORE_COUNT,at=cores.reduce((a,c)=>a+c.temp,0)/CORE_COUNT;
+  rtLabels.push(tick.toString());rtPower.push(+tp.toFixed(2));rtFreq.push(+af.toFixed(2));rtTemp.push(+at.toFixed(1));
+  if(rtLabels.length>30){rtLabels.shift();rtPower.shift();rtFreq.shift();rtTemp.shift();}
+  if(realtimeChart){realtimeChart.data.labels=[...rtLabels];realtimeChart.data.datasets[0].data=[...rtPower];realtimeChart.data.datasets[1].data=[...rtFreq];realtimeChart.data.datasets[2].data=[...rtTemp];realtimeChart.update('none');}
+}
+function updateTempHistory(){
+  cores.forEach((c,i)=>{tempHistory[i].push(+c.temp.toFixed(1));if(tempHistory[i].length>20)tempHistory[i].shift();});
+  if(tempHistChart&&currentTab==='thermal'){
+    tempHistChart.data.labels=Array.from({length:tempHistory[0].length},(_,i)=>i.toString());
+    tempHistChart.data.datasets.forEach((ds,i)=>ds.data=[...tempHistory[i]]);
+    tempHistChart.update('none');
+  }
+}
+function simulateCores(){
+  cores.forEach(c=>{
+    c.util=Math.min(100,Math.max(5,c.util+(Math.random()-0.48)*8));
+    const tf=c.util>80?2.4+Math.random()*0.8:c.util>50?1.6+Math.random()*0.8:0.8+Math.random()*0.8;
+    c.freq=+(c.freq+(tf-c.freq)*0.3).toFixed(2);c.volt=+(0.7+c.freq/3.2*0.55).toFixed(2);
+    c.temp=Math.min(85,Math.max(35,c.temp+(c.util/100*3-1.5)+(Math.random()-0.5)*2));
+  });
+}
+function addTask(){
+  const names=['videoCodec','gameEngine','aiInfer','signalProc','cryptoTask','webRender'],prios=['High','Medium','Low','Background'];
+  const n=names[Math.floor(Math.random()*names.length)],p=prios[Math.floor(Math.random()*prios.length)],cpu=+(Math.random()*25+1).toFixed(1);
+  processes.push({pid:1300+processes.length,name:n,prio:p,cpu,energy:+(cpu*0.04).toFixed(2),status:'Running'});
+  taskCount++;renderProcessTable();addLog('ok','New task scheduled: '+n+' ('+p+' priority)');
+}
+function optimizeQueue(){
+  processes.sort((a,b)=>({High:0,Medium:1,Low:2,Background:3}[a.prio]||2)-({High:0,Medium:1,Low:2,Background:3}[b.prio]||2));
+  renderProcessTable();addLog('ok','Queue reoptimized by '+selectedAlgo+' policy');
+}
+function killHighPower(){
+  const idx=processes.findIndex(p=>p.cpu>15&&p.prio!=='High');
+  if(idx>=0){const p=processes.splice(idx,1)[0];addLog('warn','Killed PID '+p.pid+' ('+p.name+') — power budget');renderProcessTable();}
+  else addLog('info','No killable high-power process found');
+}
+function updateDVFS(){
+  document.getElementById('valMinFreq').textContent=document.getElementById('slMinFreq').value+' MHz';
+  document.getElementById('valMaxFreq').textContent=document.getElementById('slMaxFreq').value+' MHz';
+  document.getElementById('valUpThr').textContent=document.getElementById('slUpThr').value+'%';
+  document.getElementById('valDownThr').textContent=document.getElementById('slDownThr').value+'%';
+}
+const cOpts={responsive:true,maintainAspectRatio:false,animation:{duration:0},plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#555',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'}}}};
+function initRealtimeChart(){
+  const ctx=document.getElementById('realtimeChart');if(!ctx||!window.Chart)return;
+  realtimeChart=new Chart(ctx,{type:'line',data:{labels:[],datasets:[
+    {label:'Power (W)',data:[],borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.05)',borderWidth:1.5,pointRadius:0,tension:0.4,yAxisID:'y'},
+    {label:'Freq (GHz)',data:[],borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.05)',borderWidth:1.5,pointRadius:0,tension:0.4,yAxisID:'y1'},
+    {label:'Temp (°C)',data:[],borderColor:'#BA7517',backgroundColor:'rgba(186,117,23,0.05)',borderWidth:1.5,pointRadius:0,tension:0.4,yAxisID:'y2'},
+  ]},options:{...cOpts,scales:{x:{ticks:{color:'#555',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'}},y:{position:'left',ticks:{color:'#1D9E75',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'},title:{display:true,text:'W',color:'#1D9E75',font:{size:9}}},y1:{position:'right',ticks:{color:'#378ADD',font:{size:9}},grid:{display:false},title:{display:true,text:'GHz',color:'#378ADD',font:{size:9}}},y2:{position:'right',ticks:{color:'#BA7517',font:{size:9}},grid:{display:false},title:{display:true,text:'°C',color:'#BA7517',font:{size:9}},offset:true}}}});
+}
+function initGanttChart(){
+  const ctx=document.getElementById('ganttChart');if(!ctx||!window.Chart)return;
+  const colors=['#1D9E75','#378ADD','#534AB7','#BA7517','#A32D2D','#5DCAA5'];
+  const labels=['Core 0','Core 1','Core 2','Core 3'];
+  const datasets=processes.slice(0,6).map((p,pi)=>({label:p.name,data:labels.map(()=>Math.random()>0.4?Math.round(Math.random()*40+10):0),backgroundColor:colors[pi],borderRadius:3,borderSkipped:false}));
+  ganttChart=new Chart(ctx,{type:'bar',data:{labels,datasets},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:{duration:300},plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{color:'#555',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'},max:100},y:{stacked:true,ticks:{color:'#888',font:{size:10}},grid:{display:false}}}}});
+}
+function initVFCharts(){
+  const ctx1=document.getElementById('vfChart'),ctx2=document.getElementById('pvpChart');
+  if(!ctx1||!ctx2||!window.Chart)return;
+  if(vfChart)vfChart.destroy();if(pvpChart)pvpChart.destroy();
+  vfChart=new Chart(ctx1,{type:'scatter',data:{datasets:[{label:'V-F',data:[{x:0.4,y:0.7},{x:0.8,y:0.8},{x:1.2,y:0.9},{x:1.6,y:0.95},{x:2.0,y:1.0},{x:2.4,y:1.1},{x:3.2,y:1.2}],backgroundColor:'#1D9E75',pointRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Frequency (GHz)',color:'#666',font:{size:10}},ticks:{color:'#555',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'}},y:{title:{display:true,text:'Voltage (V)',color:'#666',font:{size:10}},ticks:{color:'#555',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'},min:0.6,max:1.3}}}});
+  pvpChart=new Chart(ctx2,{type:'bar',data:{labels:['0.4GHz','0.8GHz','1.2GHz','1.6GHz','2.0GHz','2.4GHz','3.2GHz'],datasets:[{label:'Power (mW)',data:[120,280,520,850,1200,1700,2900],backgroundColor:['#5DCAA5','#5DCAA5','#1D9E75','#BA7517','#BA7517','#E24B4A','#A32D2D'],borderRadius:4,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#555',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#555',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'},title:{display:true,text:'mW',color:'#666',font:{size:9}}}}}});
+}
+function initTempHistChart(){
+  const ctx=document.getElementById('tempHistChart');if(!ctx||!window.Chart)return;
+  if(tempHistChart)tempHistChart.destroy();
+  const cols=['#1D9E75','#378ADD','#534AB7','#BA7517'],dashes=[[],[5,3],[3,3],[8,3]];
+  tempHistChart=new Chart(ctx,{type:'line',data:{labels:Array.from({length:tempHistory[0].length||1},(_,i)=>i.toString()),datasets:cores.map((c,i)=>({label:'Core '+i,data:[...tempHistory[i]],borderColor:cols[i],backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.4,borderDash:dashes[i]}))},options:{responsive:true,maintainAspectRatio:false,animation:{duration:0},plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#555',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'}},y:{ticks:{color:'#555',font:{size:9}},grid:{color:'rgba(255,255,255,0.05)'},min:30,max:90,title:{display:true,text:'°C',color:'#666',font:{size:9}}}}}});
+}
+function renderReportGrid(){
+  const el=document.getElementById('reportGrid');if(!el)return;
+  const tp=cores.reduce((a,c)=>a+0.3+c.util/100*0.9,0),savings=((3.9-tp)/3.9*100).toFixed(0);
+  el.innerHTML=[{label:'Energy Saved',val:savings+'%',delta:'vs no scheduling'},{label:'Avg Power',val:tp.toFixed(1)+'W',delta:'baseline: 3.9W'},{label:'Tasks Run',val:taskCount,delta:'this session'},{label:'SLA Met',val:'99.2%',delta:'deadline compliance'}].map(m=>`<div class="metric"><div class="metric-label">${m.label}</div><div class="metric-value" style="font-size:18px;">${m.val}</div><div class="metric-unit">${m.delta}</div></div>`).join('');
+}
+function mainLoop(){
+  tick++;simulateCores();updateMetrics();renderCoreGrid();renderPowerBreakdown();renderDvfsFreqBars();renderThermalMap();updateRealtimeChart();updateTempHistory();renderReportGrid();
+  if(tick%4===0){const m=logMessages[logIdx%logMessages.length];addLog(m[0],m[1]);logIdx++;}
+  if(tick%3===0&&ganttChart){ganttChart.data.datasets.forEach(ds=>{ds.data=ds.data.map(v=>Math.min(100,Math.max(0,v+(Math.random()-0.5)*15)));});ganttChart.update('none');}
+}
+setTimeout(()=>{
+  initRealtimeChart();initGanttChart();renderCoreGrid();renderPowerBreakdown();renderProcessTable();renderDvfsFreqBars();renderThermalMap();renderReportGrid();
+  for(let i=0;i<10;i++){simulateCores();updateTempHistory();}
+  addLog('ok','EcoSched initialized — DVFS + Thermal-Aware active');
+  addLog('info','4 cores detected · Algorithm: EDF+Energy');
+  setInterval(mainLoop,800);
+},300);
+</script>
